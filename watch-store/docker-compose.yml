@@ -1,0 +1,22 @@
+services:
+  # Service name (you can refer to it with docker compose commands)
+  watch-store:
+    # Build the image using the Dockerfile in the current folder
+    build: .
+    # Fixed container name for easy inspection
+    container_name: watch-store
+    # Map EC2/host port 5000 -> container port 5000
+    ports:
+      - "5000:5000"
+    # Named volume mounted at /data so bookings.db is not lost on rebuild/restart
+    volumes:
+      - watch_data:/data
+    # Pass database path into the container
+    environment:
+      - DB_PATH=/data/bookings.db
+    # Automatically restart if the app crashes (unless manually stopped)
+    restart: unless-stopped
+
+# Declare the named Docker volume used above
+volumes:
+  watch_data:

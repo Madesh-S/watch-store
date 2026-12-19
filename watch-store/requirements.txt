@@ -1,0 +1,4 @@
+# Flask = web framework to build the website and API routes
+Flask==3.0.3
+# Gunicorn = production web server that runs the Flask app inside Docker
+gunicorn==22.0.0

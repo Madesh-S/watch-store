@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Watch Store</title>
+  <style>
+    /* Basic page styling */
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 16px; background: #111; color: #eee; }
+    h1 { margin-bottom: 8px; }
+    /* Simple 3-column card grid for watches */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
+    .card { background: #1d1d1d; border: 1px solid #333; padding: 16px; border-radius: 6px; }
+    .price { color: #e0b86b; font-weight: bold; }
+    /* Form layout */
+    form { background: #1d1d1d; padding: 20px; border-radius: 6px; border: 1px solid #333; }
+    label { display: block; margin-top: 12px; font-size: 14px; }
+    input, select, button { width: 100%; padding: 10px; margin-top: 6px; border-radius: 4px; border: 1px solid #444; box-sizing: border-box; }
+    button { background: #e0b86b; color: #111; font-weight: bold; cursor: pointer; margin-top: 16px; }
+    #status { margin-top: 12px; color: #8ef59d; }
+  </style>
+</head>
+<body>
+  <h1>Watch Store</h1>
+  <p>Pick a watch below and submit a booking request.</p>
+
+  <!-- Static list of watches -->
+  <div class="grid">
+    <div class="card">
+      <h3>Classic Steel</h3>
+      <p class="price">$450</p>
+      <p>Everyday automatic watch.</p>
+    </div>
+    <div class="card">
+      <h3>Chrono Sport</h3>
+      <p class="price">$790</p>
+      <p>Stopwatch dial with steel band.</p>
+    </div>
+    <div class="card">
+      <h3>Diver 200</h3>
+      <p class="price">$620</p>
+      <p>Water-resistant dive watch.</p>
+    </div>
+  </div>
+
+  <!-- Booking form that posts to Flask /api/book -->
+  <form id="booking-form">
+    <h2>Book a Watch</h2>
+    <label>Your Name
+      <input type="text" id="name" required placeholder="Alex" />
+    </label>
+    <label>Email
+      <input type="email" id="email" required placeholder="alex@example.com" />
+    </label>
+    <label>Watch
+      <select id="watch">
+        <option value="Classic Steel">Classic Steel ($450)</option>
+        <option value="Chrono Sport">Chrono Sport ($790)</option>
+        <option value="Diver 200">Diver 200 ($620)</option>
+      </select>
+    </label>
+    <button type="submit">Submit Booking</button>
+    <p id="status"></p>
+  </form>
+
+  <script>
+    // Intercept form submit so the page does not reload
+    document.getElementById("booking-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // Read values from the inputs
+      const payload = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        watch: document.getElementById("watch").value,
+      };
+
+      // Send JSON to Flask backend
+      const res = await fetch("/api/book", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      document.getElementById("status").textContent = data.message || data.error;
+      if (res.ok) e.target.reset();
+    });
+  </script>
+</body>
+</html>
